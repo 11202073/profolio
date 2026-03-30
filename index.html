@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>114-2 高三科技應用專題作品集 - 林震寰</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg-dark: #0f172a;
+            --sidebar-bg: #f8fafc;
+            --text-main: #1e293b;
+            --accent: #3b82f6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+
+        body {
+            background-color: #fff;
+            color: var(--text-main);
+            overflow: hidden; /* 防止主視窗滾動，改用區塊滾動 */
+        }
+
+        /* 故事感進場動畫 */
+        #intro-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-dark);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 1s ease;
+        }
+
+        .fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Layout 結構 */
+        .container {
+            display: grid;
+            grid-template-areas: 
+                "header header"
+                "nav main";
+            grid-template-columns: 280px 1fr;
+            grid-template-rows: 80px 100vh;
+            height: 100vh;
+        }
+
+        /* 上方橫幅 */
+        header {
+            grid-area: header;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            padding: 0 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            font-weight: 300;
+        }
+
+        /* 左側選單 */
+        nav {
+            grid-area: nav;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid #e2e8f0;
+            padding: 40px 20px;
+        }
+
+        .menu-item {
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #64748b;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+        }
+
+        .menu-item:hover {
+            background-color: #f1f5f9;
+            color: var(--primary);
+        }
+
+        .menu-item.active {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+        }
+
+        /* 右方主要內容 */
+        main {
+            grid-area: main;
+            overflow-y: auto;
+            padding: 60px;
+            background-color: #ffffff;
+            scroll-behavior: smooth;
+        }
+
+        .content-section {
+            display: none; /* 預設隱藏，由 JS 切換 */
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: slideUp 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 遊戲展示卡片 */
+        .game-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+        }
+
+        .iframe-container {
+            width: 100%;
+            height: 450px;
+            background: #eee;
+            position: relative;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .info-box {
+            padding: 30px;
+            background: white;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #dbeafe;
+            color: #1e40af;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+        }
+
+        .reflection-btn {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: var(--text-main);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .reflection-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* 彈出視窗 Modal */
+        #modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            line-height: 1.8;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        /* 首頁故事說明 */
+        .home-hero {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .home-hero h2 { font-size: 2.5rem; margin-bottom: 20px; }
+        .home-hero p { color: #64748b; font-size: 1.1rem; }
+
+    </style>
+</head>
+<body>
+
+    <div id="intro-overlay" onclick="startApp()">
+        <p style="letter-spacing: 5px; margin-bottom: 20px; opacity: 0.8;">DISCOVERING THE FUTURE</p>
+        <h1 style="font-size: 3rem; margin-bottom: 30px;">科技應用專題展</h1>
+        <p>點擊空間進入 31314 林震寰 的數位實踐</p>
+    </div>
+
+    <div id="modal-overlay" onclick="closeModal()">
+        <div class="modal" onclick="event.stopPropagation()">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h3 style="margin-bottom: 15px; color: var(--primary);">💡 創作心得回顧</h3>
+            <p id="modal-text"></p>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>114-2 高三科技應用專題作品集 - 31314 林震寰</h1>
+        </header>
+
+        <nav>
+            <div class="menu-item active" onclick="showSection('home', this)">首頁導覽</div>
+            <div class="menu-item" onclick="showSection('game1', this)">星雲戰線:極限追擊</div>
+            <div class="menu-item" onclick="showSection('game2', this)">監獄逃生：子彈時間</div>
+        </nav>
+
+        <main>
+            <section id="home" class="content-section active">
+                <div class="home-hero">
+                    <span class="badge">Portfolio 2026</span>
+                    <h2>代碼與創意的交匯點</h2>
+                    <p>這不僅是程式碼的堆疊，更是解決問題的過程。<br>請從左側選單選擇作品，探索我在 Web 開發與 AI 應用上的探索。</p>
+                </div>
+            </section>
+
+            <section id="game1" class="content-section">
+                <div class="game-card">
+                    <div class="iframe-container">
+                        <iframe src="https://11202073.github.io/game/ai_studio_code.html"></iframe>
+                    </div>
+                    <div class="info-box">
+                        <span class="badge">GitHub Pages 部署</span>
+                        <h3>星雲戰線:極限追擊</h3>
+                        <p style="margin-top:10px; color:#64748b;">核心技術：JavaScript Canvas API, GitHub Workflow</p>
+                        <button class="reflection-btn" onclick="openModal('game1')">點擊查看創作重點</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="game2" class="content-section">
+                <div class="game-card">
+                    <div class="iframe-container">
+                        <div style="padding: 100px; text-align: center; color: #94a3b8;">
+                            <p>⚠️ 提示：此為本機檔案連結，部署時請將 HTML 上傳至伺服器。</p>
+                            <p>當前目標：監獄逃生：子彈時間</p>
+                        </div>
+                    </div>
+                    <div class="info-box">
+                        <span class="badge">AI 輔助開發</span>
+                        <h3>監獄逃生：子彈時間</h3>
+                        <p style="margin-top:10px; color:#64748b;">核心技術：敵方 AI 偵查邏輯、迷宮演算法</p>
+                        <button class="reflection-btn" onclick="openModal('game2')">點擊查看創作重點</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // 1. 進入特效
+        function startApp() {
+            document.getElementById('intro-overlay').classList.add('fade-out');
+        }
+
+        // 2. 切換選單區塊
+        function showSection(id, element) {
+            // 切換選單樣式
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+            element.classList.add('active');
+
+            // 切換內容顯示
+            document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
+            const target = document.getElementById(id);
+            target.classList.add('active');
+        }
+
+        // 3. 彈出視窗邏輯
+        const reflections = {
+            game1: "這次課程中，我學會了使用GitHub Pages設定頁面時，流程清楚，只需選擇分支即可發布網站，操作直覺方便，適合初學者快速部署靜態頁面，但需注意首頁檔案與路徑設定避免錯誤。",
+            game2: "此作品難點在於迷宮路徑與敵方偵查邏輯的自動生成，透過 AI 反覆修訂提示詞才達到理想效果。"
+        };
+
+        function openModal(gameKey) {
+            document.getElementById('modal-text').innerText = reflections[gameKey];
+            document.getElementById('modal-overlay').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('modal-overlay').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
